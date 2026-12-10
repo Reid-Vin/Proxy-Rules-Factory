@@ -312,3 +312,7 @@ groups:
     default_target: "🎯 直连服务"
     sources:
       - https://raw.githubusercontent.com/Reid-Vin/OpenClash_Custom_Rules_for_ios_rule_script/refs/heads/main/Clash/Ruleset/China-Domain.list
+
+# iOS / 低内存客户端专属：高频精选国内域名兜底源（配合 DOMAIN-SUFFIX,cn 替代 10 万+ 长尾分片）
+cn_domain_lite_sources:
+  - https://raw.githubusercontent.com/ACL4SSR/ACL4SSR/master/Clash/ChinaDomain.list

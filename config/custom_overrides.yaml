@@ -130,6 +130,71 @@ custom_rules:
     - DOMAIN-SUFFIX,biliintl.com
     - DOMAIN-SUFFIX,biliintl.co
 
+  cn_domain_lite_extra:
+    # iOS 低内存版国内兜底核心：全量 .cn 及中文顶级域 + 高频非 .cn 民生刚需域（与前 33 组自动去重防冲突）
+    - DOMAIN-SUFFIX,cn
+    - DOMAIN-SUFFIX,xn--fiqs8s
+    - DOMAIN-SUFFIX,xn--55qx5d
+    - DOMAIN-SUFFIX,xn--io0a7i
+    - DOMAIN-SUFFIX,xiaohongshu.com
+    - DOMAIN-SUFFIX,xhscdn.com
+    - DOMAIN-SUFFIX,ctrip.com
+    - DOMAIN-SUFFIX,c-ctrip.com
+    - DOMAIN-SUFFIX,feishucdn.com
+    - DOMAIN-SUFFIX,sf-express.com
+    - DOMAIN-SUFFIX,cainiao.com
+    - DOMAIN-SUFFIX,unionpay.com
+    - DOMAIN-SUFFIX,95516.com
+    - DOMAIN-SUFFIX,cmbchina.com
+    - DOMAIN-SUFFIX,ccb.com
+    - DOMAIN-SUFFIX,abchina.com
+    - DOMAIN-SUFFIX,bankcomm.com
+    - DOMAIN-SUFFIX,psbc.com
+    - DOMAIN-SUFFIX,douban.com
+    - DOMAIN-SUFFIX,doubanio.com
+    - DOMAIN-SUFFIX,didiglobal.com
+    - DOMAIN-SUFFIX,gaode.com
+    - DOMAIN-SUFFIX,amap.com
+    - DOMAIN-SUFFIX,qichacha.com
+    - DOMAIN-SUFFIX,tianyancha.com
+    - DOMAIN-SUFFIX,csdn.net
+    - DOMAIN-SUFFIX,cnblogs.com
+    - DOMAIN-SUFFIX,gitee.com
+    - DOMAIN-SUFFIX,oschina.net
+    - DOMAIN-SUFFIX,jianshu.com
+    - DOMAIN-SUFFIX,smzdm.com
+    - DOMAIN-SUFFIX,dianping.com
+    - DOMAIN-SUFFIX,dpfile.com
+    - DOMAIN-SUFFIX,mafengwo.net
+    - DOMAIN-SUFFIX,qunar.com
+    - DOMAIN-SUFFIX,qunarzz.com
+    - DOMAIN-SUFFIX,fliggy.com
+    - DOMAIN-SUFFIX,kugou.com
+    - DOMAIN-SUFFIX,mgtv.com
+    - DOMAIN-SUFFIX,hitv.com
+    - DOMAIN-SUFFIX,le.com
+    - DOMAIN-SUFFIX,pptv.com
+    - DOMAIN-SUFFIX,sohu.com
+    - DOMAIN-SUFFIX,sohucs.com
+    - DOMAIN-SUFFIX,163.com
+    - DOMAIN-SUFFIX,126.com
+    - DOMAIN-SUFFIX,126.net
+    - DOMAIN-SUFFIX,qq.com
+    - DOMAIN-SUFFIX,wechat.com
+    - DOMAIN-SUFFIX,weixin.com
+    - DOMAIN-SUFFIX,gtimg.com
+    - DOMAIN-SUFFIX,myqcloud.com
+    - DOMAIN-SUFFIX,qcloud.com
+    - DOMAIN-SUFFIX,volces.com
+    - DOMAIN-SUFFIX,volcengine.com
+    - DOMAIN-SUFFIX,volccdn.com
+    - DOMAIN-SUFFIX,ksyun.com
+    - DOMAIN-SUFFIX,qiniu.com
+    - DOMAIN-SUFFIX,qiniucdn.com
+    - DOMAIN-SUFFIX,upyun.com
+    - DOMAIN-SUFFIX,bootcdn.net
+    - DOMAIN-SUFFIX,staticfile.org
+
 # 全局黑名单：从社区上游中剔除已知有害/过宽/误杀的规则
 global_drop_rules:
   # 绝不允许 akadns.net 全局根域被苹果直连吞掉（会杀死苹果 OTA 拦截且误伤 Akamai 海外 CDN）

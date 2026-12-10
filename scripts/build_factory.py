@@ -157,7 +157,7 @@ def parent_suffixes(domain: str, include_self: bool) -> List[str]:
     return res
 
 
-def build_ini_template(cfg: dict, group_files: List[Tuple[dict, List[str]]]) -> str:
+def build_ini_template(cfg: dict, group_files: List[Tuple[dict, List[str]]], title_suffix: str = "") -> str:
     owner = cfg["repo_owner"]
     repo = cfg["repo_name"]
     branch = cfg["repo_branch"]
@@ -171,7 +171,7 @@ def build_ini_template(cfg: dict, group_files: List[Tuple[dict, List[str]]]) -> 
     lines = [
         "[custom]",
         "; =====================================================================",
-        f"; Proxy-Rules-Factory 自动生成分流模板 (Generated: {datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')})",
+        f"; Proxy-Rules-Factory 自动生成分流模板{title_suffix} (Generated: {datetime.datetime.now(datetime.timezone.utc).strftime('%Y-%m-%d %H:%M UTC')})",
         "; 特点：零冲突 / 零父域杀子域 / 零体积截断 / 零 Fake-IP DNS 泄漏 / 300s 合理测速 / 防空组退化",
         "; =====================================================================",
         "",
@@ -389,6 +389,8 @@ def main() -> int:
     for g in sources_cfg["groups"]:
         for u in g.get("sources") or []:
             all_urls.add(u)
+    for u in sources_cfg.get("cn_domain_lite_sources") or []:
+        all_urls.add(u)
 
     url_cache: Dict[str, List[str]] = {}
     fetch_errors: List[str] = []
@@ -413,9 +415,11 @@ def main() -> int:
 
     global_seen: Dict[Tuple[str, str], str] = {}        # (rtype, val) -> winner group name
     global_suffix_owner: Dict[str, str] = {}            # suffix -> winner group name
+    pre_cn_global_seen: Dict[Tuple[str, str], str] | None = None
+    pre_cn_global_suffix_owner: Dict[str, str] | None = None
 
     stats = []
-    group_files: List[Tuple[dict, int]] = []
+    group_files: List[Tuple[dict, List[str]]] = []
     total_raw = 0
     total_final = 0
     total_dup_dropped = 0
@@ -426,6 +430,9 @@ def main() -> int:
     for grp in sources_cfg["groups"]:
         gid = grp["id"]
         gname = grp["name"]
+        if gid == "cn_domain" and pre_cn_global_seen is None:
+            pre_cn_global_seen = dict(global_seen)
+            pre_cn_global_suffix_owner = dict(global_suffix_owner)
         raw_lines: List[str] = []
 
         ckey = grp.get("custom_key")
@@ -538,9 +545,91 @@ def main() -> int:
         total_shadow_dropped += shadow_drop
         stats.append((gname, gid, ", ".join(emitted_fnames), len(final_rules), total_out_bytes, dup_in_grp, conflict_drop, shadow_drop))
 
-    # 3. 输出 dist/Reid_Vin_Pro.ini
+    # 2.5 独立构建 iOS / 低内存专版国内精简兜底表 dist/rules/cn_domain_lite.list
+    # 使用前 33 组完成后的快照进行跨组去重与防遮蔽，绝不污染原版 cn_domain_1..7 产出
+    if pre_cn_global_seen is None:
+        pre_cn_global_seen = dict(global_seen)
+        pre_cn_global_suffix_owner = dict(global_suffix_owner)
+
+    lite_raw_lines: List[str] = []
+    lite_raw_lines.extend(custom_map.get("cn_domain_lite_extra") or [])
+    for u in sources_cfg.get("cn_domain_lite_sources") or []:
+        lite_raw_lines.extend(url_cache.get(u, []))
+
+    lite_parsed: List[Tuple[str, str, List[str]]] = []
+    lite_local_seen: Set[Tuple[str, str]] = set()
+    lite_raw_valid = 0
+    lite_dup = 0
+    lite_conflict = 0
+    lite_shadow = 0
+    for line in lite_raw_lines:
+        p = parse_line(line)
+        if not p:
+            continue
+        rt, rv, ex = p
+        # 低内存国内兜底跳过宽泛 DOMAIN-KEYWORD，防止短词误伤海外站点
+        if rt == "DOMAIN-KEYWORD":
+            continue
+        if (rt, rv) in global_drops:
+            continue
+        lite_raw_valid += 1
+        if (rt, rv) in lite_local_seen:
+            lite_dup += 1
+            continue
+        lite_local_seen.add((rt, rv))
+        lite_parsed.append((rt, rv, ex))
+
+    lite_local_suffixes = {rv for rt, rv, _ in lite_parsed if rt == "DOMAIN-SUFFIX"}
+    lite_final_rules: List[str] = []
+    for rt, rv, ex in lite_parsed:
+        if (rt, rv) in pre_cn_global_seen:
+            lite_conflict += 1
+            continue
+        if rt in ("DOMAIN", "DOMAIN-SUFFIX"):
+            # 允许将所有 *.cn 子域自动折叠到 DOMAIN-SUFFIX,cn（含单标签 TLD 自身）
+            parts = rv.split(".")
+            start = 0 if rt == "DOMAIN" else 1
+            parents_with_tld = [".".join(parts[i:]) for i in range(start, len(parts))]
+            if any(p in lite_local_suffixes for p in parents_with_tld):
+                lite_dup += 1
+                continue
+            parents_no_tld = parent_suffixes(rv, include_self=(rt == "DOMAIN"))
+            if any(p in pre_cn_global_suffix_owner for p in parents_no_tld):
+                lite_shadow += 1
+                continue
+        lite_final_rules.append(format_rule(rt, rv, ex))
+
+    type_order = {"DOMAIN": 0, "DOMAIN-SUFFIX": 1, "DOMAIN-KEYWORD": 2, "IP-CIDR": 3, "IP-CIDR6": 4, "IP-ASN": 5, "DST-PORT": 6}
+    lite_final_rules.sort(key=lambda s: (type_order.get(s.split(",", 1)[0], 9), s))
+    now_utc_lite = datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%d %H:%M UTC")
+    lite_header = [
+        "# Group: 📞 国内服务 (cn_domain_lite / iOS LowMemory)",
+        f"# Updated: {now_utc_lite}",
+        f"# Rules: {len(lite_final_rules)} (raw={lite_raw_valid}, local_dup={lite_dup}, cross_conflict={lite_conflict}, parent_shadow={lite_shadow})",
+        "",
+    ]
+    lite_content = "\n".join(lite_header + lite_final_rules) + "\n"
+    lite_bytes = len(lite_content.encode("utf-8"))
+    if lite_bytes > MAX_SINGLE_LIST_BYTES:
+        print(f"ERROR: cn_domain_lite.list size {lite_bytes} exceeds limit!", file=sys.stderr)
+        return 1
+    (RULES_OUT_DIR / "cn_domain_lite.list").write_text(lite_content, encoding="utf-8")
+
+    # 3. 输出 dist/Reid_Vin_Pro.ini 与 dist/Reid_Vin_Pro_LowMemory.ini
     ini_text = build_ini_template(sources_cfg, group_files)
     (DIST_DIR / "Reid_Vin_Pro.ini").write_text(ini_text, encoding="utf-8")
+
+    lowmem_group_files: List[Tuple[dict, List[str]]] = []
+    for grp, fnames in group_files:
+        if grp["id"] == "cn_domain":
+            lowmem_group_files.append((grp, ["cn_domain_lite.list"]))
+        else:
+            lowmem_group_files.append((grp, fnames))
+    lowmem_ini_text = build_ini_template(sources_cfg, lowmem_group_files, title_suffix=" - iOS/低内存专版")
+    (DIST_DIR / "Reid_Vin_Pro_LowMemory.ini").write_text(lowmem_ini_text, encoding="utf-8")
+
+    cn_full_cnt = next((cnt for _, gid, _, cnt, *_ in stats if gid == "cn_domain"), 0)
+    lowmem_total = total_final - cn_full_cnt + len(lite_final_rules)
 
     # 4. 输出 dist/mihomo_mrs.yaml
     mrs_text = build_mihomo_mrs_template(sources_cfg, group_files)
@@ -553,7 +642,8 @@ def main() -> int:
         "",
         f"- **构建时间**：`{now_str}`",
         f"- **上游原始规则总量**：`{total_raw}` 条",
-        f"- **清洗后输出规则总量**：`{total_final}` 条（零重复、零冲突、零死规则、零超限截断）",
+        f"- **清洗后输出规则总量（Pro 完整版）**：`{total_final}` 条（零重复、零冲突、零死规则、零超限截断）",
+        f"- **清洗后输出规则总量（iOS 低内存版）**：`{lowmem_total}` 条（`cn_domain_lite.list` 仅 `{len(lite_final_rules)}` 条 / `{lite_bytes/1024:.1f} KB`，相比完整版瘦身 `{(1 - lowmem_total / total_final) * 100:.1f}%`）",
         f"- **自动清理统计**：组内冗余 `{total_dup_dropped}` 条 ｜ 跨组精确冲突 `{total_conflict_dropped}` 条 ｜ 跨组父域遮蔽 `{total_shadow_dropped}` 条",
         "",
         "## 各业务分组产出明细（按优先级从高到低）",
