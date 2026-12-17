@@ -1,10 +1,10 @@
 # Proxy-Rules-Factory 自动构建审计报告
 
-- **构建时间**：`2026-12-16 09:09:47 UTC`
-- **上游原始规则总量**：`135508` 条
-- **清洗后输出规则总量（Pro 完整版）**：`121208` 条（零重复、零冲突、零死规则、零超限截断）
-- **清洗后输出规则总量（iOS 低内存版）**：`15810` 条（`cn_domain_lite.list` 仅 `383` 条 / `9.9 KB`，相比完整版瘦身 `87.0%`）
-- **自动清理统计**：组内冗余 `10582` 条 ｜ 跨组精确冲突 `3619` 条 ｜ 跨组父域遮蔽 `99` 条
+- **构建时间**：`2026-12-17 01:20:44 UTC`
+- **上游原始规则总量**：`135467` 条
+- **清洗后输出规则总量（Pro 完整版）**：`121166` 条（零重复、零冲突、零死规则、零超限截断）
+- **清洗后输出规则总量（iOS 低内存版）**：`15812` 条（`cn_domain_lite.list` 仅 `383` 条 / `9.9 KB`，相比完整版瘦身 `87.0%`）
+- **自动清理统计**：组内冗余 `10582` 条 ｜ 跨组精确冲突 `3620` 条 ｜ 跨组父域遮蔽 `99` 条
 
 ## 各业务分组产出明细（按优先级从高到低）
 
@@ -17,9 +17,9 @@
 | 5 | ☎️ 国外-DNS | `dist/rules/foreign_dns.list` | 30 | 1.1 KB | 0 | 0 | 0 |
 | 6 | 🛡️ 广告拦截 | `dist/rules/adblock.list` | 975 | 26.8 KB | 22 | 0 | 0 |
 | 7 | ⬆️ 苹果升级 | `dist/rules/apple_ota.list` | 78 | 2.8 KB | 0 | 0 | 0 |
-| 8 | 🤖 OpenAI | `dist/rules/ai_openai.list` | 45 | 1.5 KB | 18 | 0 | 0 |
+| 8 | 🤖 OpenAI | `dist/rules/ai_openai.list` | 46 | 1.6 KB | 18 | 0 | 0 |
 | 9 | 🤖 Gemini | `dist/rules/ai_gemini.list` | 58 | 2.2 KB | 0 | 0 | 0 |
-| 10 | 🤖 Claude & AI | `dist/rules/ai_other.list` | 152 | 4.4 KB | 265 | 80 | 7 |
+| 10 | 🤖 Claude & AI | `dist/rules/ai_other.list` | 153 | 4.4 KB | 265 | 81 | 7 |
 | 11 | 🤖 微软助手 | `dist/rules/ai_copilot.list` | 31 | 1.1 KB | 10 | 4 | 0 |
 | 12 | 📱 GV号服务 | `dist/rules/google_voice.list` | 4 | 0.3 KB | 0 | 0 | 0 |
 | 13 | 📹 油管视频 | `dist/rules/youtube.list` | 178 | 4.9 KB | 1 | 0 | 0 |
@@ -43,7 +43,7 @@
 | 31 | 📶 网络测速 | `dist/rules/speedtest.list` | 19 | 0.7 KB | 0 | 0 | 1 |
 | 32 | 📥 下载服务 | `dist/rules/download_pt.list` | 284 | 7.6 KB | 94 | 0 | 6 |
 | 33 | 🧱 防火长城 | `dist/rules/gfw.list` | 4458 | 121.2 KB | 9044 | 545 | 28 |
-| 34 | 📞 国内服务 | `dist/rules/cn_domain_1.list, cn_domain_2.list, cn_domain_3.list, cn_domain_4.list, cn_domain_5.list, cn_domain_6.list, cn_domain_7.list` | 105781 | 2745.3 KB | 5 | 2007 | 46 |
+| 34 | 📞 国内服务 | `dist/rules/cn_domain_1.list, cn_domain_2.list, cn_domain_3.list, cn_domain_4.list, cn_domain_5.list, cn_domain_6.list, cn_domain_7.list` | 105737 | 2744.2 KB | 5 | 2007 | 46 |
 
 ## 跨组父域遮蔽自动清理样本（前 25 条）
 
