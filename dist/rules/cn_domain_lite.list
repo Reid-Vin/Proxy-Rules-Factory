@@ -1,6 +1,6 @@
 # Group: 📞 国内服务 (cn_domain_lite / iOS LowMemory)
-# Updated: 2026-12-24 00:02 UTC
-# Rules: 383 (raw=689, local_dup=67, cross_conflict=232, parent_shadow=7)
+# Updated: 2026-12-24 23:59 UTC
+# Rules: 384 (raw=689, local_dup=67, cross_conflict=231, parent_shadow=7)
 
 DOMAIN,cn.download.nvidia.com
 DOMAIN,dl.steam.ksyna.com
@@ -292,6 +292,7 @@ DOMAIN-SUFFIX,sspai.com
 DOMAIN-SUFFIX,startssl.com
 DOMAIN-SUFFIX,staticfile.org
 DOMAIN-SUFFIX,steamcontent.com
+DOMAIN-SUFFIX,steamusercontent.com
 DOMAIN-SUFFIX,suning.com
 DOMAIN-SUFFIX,synology.com
 DOMAIN-SUFFIX,taihe.com
